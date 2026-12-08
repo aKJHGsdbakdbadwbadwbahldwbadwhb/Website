@@ -456,6 +456,26 @@ body.profile-open .portfolioWorks {
 
     <div id="sorrow-intro" aria-label="Enter website"><span>demise</span></div>
 
+<script>
+// Preload all assets into browser cache on page load
+(function() {
+    var images = [
+        'img/bg.gif','img/bg2.jpg','img/bg3.jpg','img/bg4.jpg',
+        'img/1.jpg','img/2.jpg','img/4.jpg','img/5.jpg'
+    ];
+    images.forEach(function(src) {
+        var img = new Image();
+        img.src = src;
+    });
+    var audios = ['audio/1.mp3','audio/2.mp3','audio/3.mp3','audio/4.mp3'];
+    audios.forEach(function(src) {
+        var a = new Audio();
+        a.preload = 'metadata';
+        a.src = src;
+    });
+})();
+</script>
+
     <audio id="bgMusic" preload="auto"></audio>
     <div class="audio-player" id="audioPlayer"><div class="audio-line" id="audioLine"><div class="audio-progress" id="audioProgress"></div></div><div class="audio-vol"><input type="range" id="volSlider" min="0" max="1" step="0.01" value="1"></div><div class="audio-controls"><button class="audio-btn" id="prevTrack" type="button">‹</button><button class="audio-btn" id="playTrack" type="button">▶</button><button class="audio-btn" id="nextTrack" type="button">›</button></div><div class="audio-track" id="audioTrackName">1.mp3</div></div>
 
@@ -871,17 +891,39 @@ body.profile-open .portfolioWorks {
         var bgs = ['img/bg.gif', 'img/bg2.jpg', 'img/bg3.jpg', 'img/bg4.jpg'];
         var current = Math.floor(Math.random() * bgs.length);
         var bgEl = document.querySelector('.rainClouds');
+
+        // Preload all backgrounds immediately
+        bgs.forEach(function(src) {
+            var img = new Image();
+            img.src = src;
+        });
+
+        // Set initial random background
         if (bgEl) bgEl.src = bgs[current];
+
         var btn = document.getElementById('bgSwitch');
         if (!btn || !bgEl) return;
+
+        var switching = false;
         btn.addEventListener('click', function() {
-            current = (current + 1) % bgs.length;
-            bgEl.style.transition = 'opacity 0.5s ease';
-            bgEl.style.opacity = '0';
-            setTimeout(function() {
-                bgEl.src = bgs[current];
-                bgEl.style.opacity = '1';
-            }, 500);
+            if (switching) return;
+            switching = true;
+            var next = (current + 1) % bgs.length;
+
+            // Preload next image then crossfade
+            var preload = new Image();
+            preload.onload = function() {
+                bgEl.style.transition = 'opacity 0.6s ease';
+                bgEl.style.opacity = '0';
+                setTimeout(function() {
+                    bgEl.src = bgs[next];
+                    bgEl.style.transition = 'opacity 0.6s ease';
+                    bgEl.style.opacity = '1';
+                    current = next;
+                    switching = false;
+                }, 650);
+            };
+            preload.src = bgs[next];
         });
     })();
 
